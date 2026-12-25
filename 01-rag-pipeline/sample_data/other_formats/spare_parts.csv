@@ -1,0 +1,9 @@
+part_number,part_name,fits_model,price_eur,stock_units,lead_time_days
+SP-1001,Battery 504 Wh,AB-200,549,120,3
+SP-1002,Charger CH-42,AB-200,89,340,2
+SP-1003,Speed sensor,AB-200,24,75,2
+SP-1004,Brake pads (pair),AB-200,18,900,1
+SP-1005,Display unit,AB-200,139,0,21
+SP-2001,Battery 625 Wh,AB-300,679,60,5
+SP-2002,Cargo rack,AB-300,159,25,7
+SP-2003,Child seat kit,AB-300,249,500,4
