@@ -5,5 +5,6 @@ Hands-on guides with notebooks and sample files. Each folder is one topic and ca
 | Topic | What you build |
 |---|---|
 | [1. RAG pipeline](01-rag-pipeline) | Ask questions about PDFs, scans, Office files and tables, and get answers with sources |
+| [2. AI Functions in SQL](02-ai-functions-sql) | Turn customer messages into columns with SQL functions that classify, extract and summarize text |
 
 All companies, people and numbers in the sample files are invented.
