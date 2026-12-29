@@ -6,7 +6,7 @@
 
 # COMMAND ----------
 
-# MAGIC %pip install -q "openai>=1.50" "databricks-sdk>=0.40"
+# MAGIC %pip install -q "openai>=1.50" "databricks-sdk>=0.40" "mlflow>=3.1"
 # MAGIC %restart_python
 
 # COMMAND ----------

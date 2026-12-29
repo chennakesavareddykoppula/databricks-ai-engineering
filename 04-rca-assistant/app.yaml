@@ -6,5 +6,11 @@ env:
     value: workspace
   - name: RCA_MODEL
     value: system.ai.gpt-oss-120b
+  - name: GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: RCA_MLFLOW_EXPERIMENT
+    value: /Shared/rca-assistant-traces
+  - name: MLFLOW_TRACKING_URI
+    value: databricks
   - name: STREAMLIT_BROWSER_GATHER_USAGE_STATS
     value: "false"

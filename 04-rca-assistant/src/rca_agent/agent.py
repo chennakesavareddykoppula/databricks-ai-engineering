@@ -8,6 +8,7 @@ Two entry points:
 import json
 import re
 
+from . import tracing
 from .tools import TOOL_SPECS
 
 DEFAULT_MODEL = "system.ai.gpt-oss-120b"
@@ -70,10 +71,14 @@ class RcaAgent:
         fn = getattr(self.tools, name, None)
         if fn is None or name not in {t["name"] for t in TOOL_SPECS}:
             return {"error": f"Unknown tool {name}"}
-        try:
-            return fn(**args)
-        except Exception as e:
-            return {"error": f"{type(e).__name__}: {e}"}
+        with tracing.tool_span(name, args) as span:
+            try:
+                result = fn(**args)
+            except Exception as e:
+                result = {"error": f"{type(e).__name__}: {e}"}
+            if span is not None:
+                span.set_outputs(json.dumps(result, default=str)[:5000])
+            return result
 
     def _loop(self, messages: list[dict]) -> str:
         client = self._client()
@@ -106,6 +111,7 @@ class RcaAgent:
                                               max_tokens=3000).choices[0].message.content or ""
 
     # ----------------------------------------------------------- entry points
+    @tracing.trace("rca_chat")
     def chat(self, history: list[dict]) -> str:
         """history: [{'role': 'user'|'assistant', 'content': str}, ...]"""
         messages = [{"role": "system", "content": SYSTEM_PROMPT}] + history
@@ -121,7 +127,9 @@ class RcaAgent:
         evidence["similar_past_rcas"] = self._safe(self.tools.search_past_rcas, sig) if sig else []
         return evidence
 
+    @tracing.trace("rca_investigate")
     def investigate(self, run_id: int) -> dict:
+        tracing.tag(job_run_id=run_id, model=self.model)
         evidence = self.collect_evidence(run_id)
         prompt = (
             f"Investigate failed run {run_id} of the workflow. The evidence below was collected for you. "
