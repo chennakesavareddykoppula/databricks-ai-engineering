@@ -118,6 +118,18 @@ for model in ["system.ai.gpt-oss-120b", "system.ai.llama-4-maverick", "system.ai
     except Exception as e:
         print("SKIP EXECUTE on", model, "->", str(e)[:150], "(it may already be granted to all users)")
 
+# MLflow experiment for agent traces; the app may write traces to it.
+import mlflow
+
+EXPERIMENT = "/Shared/rca-assistant-traces"
+exp = mlflow.get_experiment_by_name(EXPERIMENT) or mlflow.get_experiment(mlflow.create_experiment(EXPERIMENT))
+try:
+    w.api_client.do("PATCH", f"/api/2.0/permissions/experiments/{exp.experiment_id}",
+                    body={"access_control_list": [{"service_principal_name": sp, "permission_level": "CAN_EDIT"}]})
+    print("OK   CAN_EDIT on MLflow experiment", EXPERIMENT)
+except Exception as e:
+    print("SKIP experiment permission ->", str(e)[:200])
+
 # Read access to notebooks so the agent can show code.
 from databricks.sdk.service.workspace import WorkspaceObjectAccessControlRequest, WorkspaceObjectPermissionLevel
 try:

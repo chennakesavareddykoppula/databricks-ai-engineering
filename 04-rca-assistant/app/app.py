@@ -127,7 +127,7 @@ for col, label, value in [
                  unsafe_allow_html=True)
 st.write("")
 
-tab_ask, tab_genie, tab_runs, tab_history = st.tabs(["💬 Ask the RCA agent", "🧞 Ask Genie", "🧭 Runs", "📚 RCA history"])
+tab_ask, tab_runs, tab_history = st.tabs(["💬 Ask", "🧭 Runs", "📚 RCA history"])
 
 # ---------------------------------------------------------------------- ask
 with tab_ask:
@@ -168,55 +168,6 @@ with tab_ask:
     if st.session_state.messages and st.button("Clear conversation"):
         st.session_state.messages = []
         st.rerun()
-
-# -------------------------------------------------------------------- genie
-GENIE_SPACE_ID = os.getenv("GENIE_SPACE_ID", "")
-with tab_genie:
-    st.caption("Genie answers with SQL over the RCA metadata tables and functions: errors, run comparisons, "
-               "data quality, schema changes, dependencies and saved RCA reports. Use the agent for code fixes.")
-    if not GENIE_SPACE_ID:
-        st.info("No Genie space is configured. Run notebooks/08_genie_space to create one.")
-    else:
-        if "genie" not in st.session_state:
-            st.session_state.genie = {"conversation_id": None, "turns": []}
-        g = st.session_state.genie
-        for turn in g["turns"]:
-            with st.chat_message("user", avatar="🧑‍💻"):
-                st.markdown(turn["question"])
-            with st.chat_message("assistant", avatar="🧞"):
-                st.markdown(turn["text"] or "_Genie returned no text._")
-                if turn.get("sql"):
-                    with st.expander("SQL Genie ran"):
-                        st.code(turn["sql"], language="sql")
-                if turn.get("table") is not None:
-                    st.dataframe(turn["table"], use_container_width=True, hide_index=True)
-        gq = st.chat_input("Ask Genie about runs, errors, DQ results or schema changes...", key="genie_input")
-        if gq:
-            with st.spinner("Genie is writing and running SQL..."):
-                try:
-                    if g["conversation_id"]:
-                        msg = w.genie.create_message_and_wait(GENIE_SPACE_ID, g["conversation_id"], gq)
-                    else:
-                        msg = w.genie.start_conversation_and_wait(GENIE_SPACE_ID, gq)
-                        g["conversation_id"] = msg.conversation_id
-                    turn = {"question": gq, "text": "", "sql": None, "table": None}
-                    for a in msg.attachments or []:
-                        if a.text and a.text.content:
-                            turn["text"] += a.text.content + "\n\n"
-                        if a.query:
-                            turn["sql"] = a.query.query
-                            if not turn["text"] and a.query.description:
-                                turn["text"] = a.query.description + "\n\n"
-                            res = w.genie.get_message_attachment_query_result(
-                                GENIE_SPACE_ID, msg.conversation_id, msg.id, a.attachment_id)
-                            sr = res.statement_response
-                            if sr and sr.result and sr.manifest:
-                                cols = [c.name for c in sr.manifest.schema.columns]
-                                turn["table"] = pd.DataFrame(sr.result.data_array or [], columns=cols)
-                except Exception as e:
-                    turn = {"question": gq, "text": f"Genie failed: `{type(e).__name__}: {e}`"}
-            g["turns"].append(turn)
-            st.rerun()
 
 # --------------------------------------------------------------------- runs
 with tab_runs:
