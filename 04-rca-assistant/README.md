@@ -5,6 +5,10 @@ assistant that explains why a run failed. It reads the real run, its errors, the
 framework's metadata, then suggests a fix. Built and tested on Databricks Free Edition with
 serverless compute.
 
+**New here? Follow the [step-by-step guide](docs/STEP_BY_STEP.md)** (about 30 minutes on Databricks Free Edition, no code to write).
+
+![Architecture](docs/images/architecture.png)
+
 ## What is in this folder
 
 | Path | What it does |
