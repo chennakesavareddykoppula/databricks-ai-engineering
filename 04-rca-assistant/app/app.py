@@ -58,12 +58,12 @@ def get_tools():
     return w, RcaTools(w, sql, settings)
 
 
-def label(result):
+def result_label(result):
     return "FAILED" if result == "SUCCESS_WITH_FAILURES" else result
 
 
 def pill(result):
-    result = label(result) if result else result
+    result = result_label(result) if result else result
     if result == "SUCCESS":
         return '<span class="pill ok">SUCCESS</span>'
     if result in ("FAILED", "INTERNAL_ERROR", "TIMEDOUT", "CANCELED"):
@@ -121,7 +121,7 @@ for col, label, value in [
     (c1, "Recent runs", len(runs)),
     (c2, "Failed", len(failed)),
     (c3, "Success rate", rate),
-    (c4, "Last result", (label(runs[0]["result"]) or "RUNNING") if runs else "none"),
+    (c4, "Last result", (result_label(runs[0]["result"]) or "RUNNING") if runs else "none"),
 ]:
     col.markdown(f'<div class="card"><div class="label">{label}</div><div class="value">{value}</div></div>',
                  unsafe_allow_html=True)
