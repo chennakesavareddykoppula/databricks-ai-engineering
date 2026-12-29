@@ -1,0 +1,51 @@
+{
+  "job_name": "rca_demo_customer_orders",
+  "pipelines": [
+    {
+      "pipeline_name": "customers",
+      "source_format": "csv",
+      "landing_subdir": "customers",
+      "bronze_table": "customers",
+      "silver_table": "customers",
+      "primary_keys": ["customer_id"],
+      "order_by": "updated_at",
+      "columns": {
+        "customer_id": "int",
+        "name": "string",
+        "email": "string",
+        "country": "string",
+        "updated_at": "timestamp"
+      },
+      "derived_columns": {},
+      "dq_rules": [
+        {"name": "customer_id_not_null", "type": "not_null", "column": "customer_id", "action": "fail"},
+        {"name": "email_not_null", "type": "not_null", "column": "email", "action": "warn"}
+      ]
+    },
+    {
+      "pipeline_name": "orders",
+      "source_format": "csv",
+      "landing_subdir": "orders",
+      "bronze_table": "orders",
+      "silver_table": "orders",
+      "primary_keys": ["order_id"],
+      "order_by": "updated_at",
+      "columns": {
+        "order_id": "int",
+        "customer_id": "int",
+        "quantity": "int",
+        "amount": "decimal(12,2)",
+        "order_ts": "timestamp",
+        "updated_at": "timestamp"
+      },
+      "derived_columns": {
+        "unit_price": "amount / quantity"
+      },
+      "dq_rules": [
+        {"name": "order_id_not_null", "type": "not_null", "column": "order_id", "action": "fail"},
+        {"name": "order_id_unique", "type": "unique", "column": "order_id", "action": "fail"},
+        {"name": "amount_positive", "type": "expression", "expression": "amount > 0", "action": "warn"}
+      ]
+    }
+  ]
+}
