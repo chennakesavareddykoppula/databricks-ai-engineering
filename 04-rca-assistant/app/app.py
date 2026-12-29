@@ -206,7 +206,7 @@ with tab_genie:
                         if a.query:
                             turn["sql"] = a.query.query
                             if not turn["text"] and a.query.description:
-                                turn["text"] = a.query.description
+                                turn["text"] = a.query.description + "\n\n"
                             res = w.genie.get_message_attachment_query_result(
                                 GENIE_SPACE_ID, msg.conversation_id, msg.id, a.attachment_id)
                             sr = res.statement_response
