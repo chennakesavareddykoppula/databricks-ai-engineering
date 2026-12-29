@@ -58,7 +58,12 @@ def get_tools():
     return w, RcaTools(w, sql, settings)
 
 
+def label(result):
+    return "FAILED" if result == "SUCCESS_WITH_FAILURES" else result
+
+
 def pill(result):
+    result = label(result) if result else result
     if result == "SUCCESS":
         return '<span class="pill ok">SUCCESS</span>'
     if result in ("FAILED", "INTERNAL_ERROR", "TIMEDOUT", "CANCELED"):
@@ -116,7 +121,7 @@ for col, label, value in [
     (c1, "Recent runs", len(runs)),
     (c2, "Failed", len(failed)),
     (c3, "Success rate", rate),
-    (c4, "Last result", runs[0]["result"] or "RUNNING" if runs else "none"),
+    (c4, "Last result", (label(runs[0]["result"]) or "RUNNING") if runs else "none"),
 ]:
     col.markdown(f'<div class="card"><div class="label">{label}</div><div class="value">{value}</div></div>',
                  unsafe_allow_html=True)
@@ -172,7 +177,7 @@ with tab_runs:
         table = "".join(
             f"<tr><td><a href='{r['url']}' target='_blank'>{r['run_id']}</a></td><td>{(r['start'] or '')[:19]}</td>"
             f"<td>{r['duration_s']} s</td><td>{pill(r['result'])}</td>"
-            f"<td>{', '.join(r['not_successful_tasks']) or '-'}</td></tr>"
+            f"<td>{', '.join(dict.fromkeys(r['not_successful_tasks'])) or '-'}</td></tr>"
             for r in runs
         )
         st.markdown(
