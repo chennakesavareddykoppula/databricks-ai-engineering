@@ -80,5 +80,9 @@ print("OK app resource genie-space (CAN_RUN)")
 
 from databricks.sdk.service.apps import AppDeployment
 
+if w.apps.get(APP).compute_status.state.value != "ACTIVE":
+    print("Starting the app (Free Edition stops apps after 24 hours)...")
+    w.apps.start_and_wait(APP)
+
 dep = w.apps.deploy_and_wait(APP, app_deployment=AppDeployment(source_code_path=root))
 print("Deployment:", dep.status.state, dep.status.message)

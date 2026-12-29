@@ -131,6 +131,8 @@ except Exception as e:
 
 # COMMAND ----------
 
+if w.apps.get(APP_NAME).compute_status.state.value != "ACTIVE":
+    w.apps.start_and_wait(APP_NAME)
 dep = w.apps.deploy_and_wait(APP_NAME, app_deployment=apps.AppDeployment(source_code_path=app_root))
 print("Deployment:", dep.status.state, dep.status.message)
 print("Open the app:", w.apps.get(APP_NAME).url)
